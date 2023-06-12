@@ -30,15 +30,15 @@ use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
-$time_column = 'created_at';
-$start = Carbon::now()
+$time_separator_column = 'created_at'; // 
+$start_time = Carbon::now()
     ->subDays(6)
     ->startOfDay();
-$limit = 7;
-$interval = CarbonInterval::day();
-$closure = fn (Builder $builder) => $builder->sum('amount');
+$total_days = 7;
+$interval = CarbonInterval::day(); // Because we want to get the total amount for each day
+$closure = fn (Builder $builder) => $builder->sum('amount'); // Gets the value for each chart column
 
-Invoice::exportForChart($time_column, $limit, $start, $interval, $closure);
+$output = Invoice::exportForChart($time_separator_column, $total_days, $start_time, $interval, $closure);
 
 // Output will be something like this:
 [
