@@ -30,7 +30,7 @@ use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
-$time_separator_column = 'created_at'; // 
+$time_separator_column = 'created_at';
 $start_time = Carbon::now()
     ->subDays(6)
     ->startOfDay();
