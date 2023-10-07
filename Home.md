@@ -32,6 +32,10 @@ class Invoice extends Model
     protected $casts = [
         'amount' => 'integer',
     ];
+
+    public function payment()
+        return $this->belongsTo(Payment::class);
+    }
 }
 ```
 
@@ -40,20 +44,23 @@ class Invoice extends Model
 
 use App\Models\Invoice;
 use Carbon\CarbonInterval;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder;
 
-$time_separator_column = 'created_at';
-$start_time = Carbon::now()
-    ->subDays(6)
-    ->startOfDay();
-$total_days = 7;
-$interval = CarbonInterval::day(); // Because we want to get the total amount for each day
+$created_at_column = 'created_at';
+$start = now()->subDays(6)->startOfDay();
+$end = now();
+$interval = CarbonInterval::day();
+$period = CarbonPeriod::start($start)
+    ->setEndDate($end)
+    ->setDateInterval($interval);
+
 $closure = fn (Builder $builder) => $builder->sum('amount'); // Gets the value for each chart column
 
-$output = Invoice::exportForChart($time_separator_column, $total_days, $start_time, $interval, $closure);
-
-// Output will be something like this:
+$output = Invoice::exportForChart($created_at_column, $period, $closure);
+```
+Above code output will be something like this:
+```php
 [
     2,  // Sum amount, 6 days ago (all day)
     50, // Sum amount, 5 days ago (all day)
@@ -63,4 +70,26 @@ $output = Invoice::exportForChart($time_separator_column, $total_days, $start_ti
     110,// Sum amount, 1 days ago (all day)
     80, // Sum amount, today (till now)
 ]
+```
+You can also filter the table information based on a column in the relation. In the example below, we get the sum of the invoices amount based on their **payment time**.
+```php
+<?php
+
+use App\Models\Invoice;
+use Carbon\CarbonInterval;
+use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
+
+$start = now()->subDays(6)->startOfDay();
+$end = now();
+$interval = CarbonInterval::day();
+$period = CarbonPeriod::start($start)
+    ->setEndDate($end)
+    ->setDateInterval($interval);
+$condition = function (Builder $builder, CarbonPeriod $period) {
+    $builder->whereRelation('payment', fn (Builder $builder) => $builder->whereBetween('paid_at', $period));
+};
+$closure = fn (Builder $builder) => $builder->sum('amount'); // Gets the value for each chart column
+
+$output = Invoice::exportForChart($condition, $period, $closure);
 ```
