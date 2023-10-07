@@ -91,5 +91,5 @@ $condition = function (Builder $builder, CarbonPeriod $period) {
 };
 $closure = fn (Builder $builder) => $builder->sum('amount'); // Gets the value for each chart column
 
-$output = Invoice::exportForChart($condition, $period, $closure);
+$output_for_chart = Invoice::exportForChart($condition, $period, $closure);
 ```
